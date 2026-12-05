@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Үл хөдлөхийн туслах</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fa; --surface:#fff; --surface-2:#f9fafb; --border:#e5e7eb; --border-2:#d1d5db;
+  --text:#111827; --text-2:#4b5563; --text-3:#9ca3af;
+  --primary:#2f54eb; --primary-600:#1d3fd1; --primary-50:#eef2ff;
+  --green:#16a34a; --green-50:#ecfdf5; --amber:#d97706; --amber-50:#fffbeb;
+  --red:#dc2626; --red-50:#fef2f2; --violet:#7c3aed; --violet-50:#f5f3ff;
+  --radius:14px; --shadow:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.08);
+  --shadow-lg:0 20px 40px -12px rgba(16,24,40,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--primary);text-decoration:none}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ---------- buttons / inputs ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--border-2);background:var(--surface);cursor:pointer;font-weight:500;white-space:nowrap;transition:.15s}
+.btn:hover{background:var(--surface-2);border-color:#9ca3af}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-600)}
+.btn.danger{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:#eef0f4}
+.btn.sm{height:32px;padding:0 10px;font-size:13px;border-radius:8px}
+.btn.icon{width:38px;padding:0;justify-content:center}
+.btn.sm.icon{width:32px}
+.btn svg{width:16px;height:16px;flex:none}
+.input,.select{height:38px;border:1px solid var(--border-2);border-radius:10px;padding:0 12px;background:var(--surface);width:100%;outline:none;transition:.15s}
+textarea.input{height:auto;padding:10px 12px;resize:vertical}
+.input:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(47,84,235,.15)}
+.select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:30px}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--text-2);margin-bottom:5px}
+
+/* ---------- login ---------- */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(1200px 600px at 10% -10%,#dbe4ff,transparent),radial-gradient(900px 500px at 110% 110%,#ede9fe,transparent),var(--bg)}
+.login-card{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px;box-shadow:var(--shadow-lg);text-align:center}
+.logo{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--primary),var(--violet));display:grid;place-items:center;color:#fff;margin:0 auto 14px}
+.logo svg{width:28px;height:28px}
+.login-card h1{font-size:20px;margin:0 0 4px}
+.login-card p{color:var(--text-2);margin:0 0 22px}
+.pin{text-align:center;letter-spacing:.5em;font-size:20px;height:50px}
+.err{color:var(--red);font-size:13px;min-height:20px;margin:8px 0}
+
+/* ---------- layout ---------- */
+header.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(10px);border-bottom:1px solid var(--border)}
+.top-in{max-width:1400px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.brand .logo{width:34px;height:34px;border-radius:10px;margin:0}
+.brand .logo svg{width:19px;height:19px}
+.brand small{display:block;font-weight:500;color:var(--text-3);font-size:12px;line-height:1.1}
+.tabs{display:flex;gap:4px;background:#eef0f4;padding:4px;border-radius:12px;margin-left:12px}
+.tab{border:0;background:transparent;padding:6px 14px;border-radius:9px;cursor:pointer;font-weight:500;color:var(--text-2);display:flex;align-items:center;gap:6px}
+.tab.active{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.tab .count{background:var(--primary);color:#fff;font-size:11px;padding:0 6px;border-radius:99px;line-height:18px}
+.spacer{flex:1}
+main{max-width:1400px;margin:0 auto;padding:20px}
+
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+.stat:hover{border-color:var(--primary)}
+.stat .k{font-size:12px;color:var(--text-2);font-weight:500;display:flex;align-items:center;gap:6px}
+.stat .v{font-size:24px;font-weight:700;margin-top:2px;letter-spacing:-.02em}
+.stat .s{font-size:12px;color:var(--text-3)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* ---------- toolbar ---------- */
+.toolbar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;box-shadow:var(--shadow);margin-bottom:14px}
+.tb-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.search{position:relative;flex:1;min-width:220px}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-3)}
+.search .input{padding-left:36px}
+.seg{display:inline-flex;background:#eef0f4;border-radius:10px;padding:3px}
+.seg button{border:0;background:transparent;padding:0 12px;height:32px;border-radius:8px;cursor:pointer;font-weight:500;color:var(--text-2)}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+.range{display:flex;gap:6px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--primary-50);color:var(--primary-600);border-radius:99px;padding:3px 6px 3px 10px;font-size:12px;font-weight:500}
+.chip button{border:0;background:transparent;cursor:pointer;color:inherit;padding:0 2px;font-size:14px;line-height:1}
+.result-bar{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px;color:var(--text-2);font-size:13px}
+
+/* ---------- cards ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:.18s;cursor:pointer}
+.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:#c7d2fe}
+.thumb{position:relative;aspect-ratio:16/10;background:#e5e7eb linear-gradient(135deg,#eef2ff,#f5f3ff);overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:.3s}
+.card:hover .thumb img{transform:scale(1.04)}
+.thumb .noimg{position:absolute;inset:0;display:grid;place-items:center;color:#a5b4fc}
+.thumb .noimg svg{width:44px;height:44px}
+.badges{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:600;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.94);color:var(--text);backdrop-filter:blur(4px)}
+.badge.sale{background:var(--primary);color:#fff}
+.badge.rent{background:var(--violet);color:#fff}
+.status{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;display:inline-flex;align-items:center;gap:5px}
+.status.active{background:var(--green-50);color:var(--green)}
+.status.pending{background:var(--amber-50);color:var(--amber)}
+.status.closed{background:#f3f4f6;color:#6b7280}
+.status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.thumb .status{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.94)}
+.card-body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.price{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.price small{font-size:12px;color:var(--text-3);font-weight:500}
+.ctitle{font-weight:500;color:var(--text);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:42px}
+.meta{display:flex;gap:12px;color:var(--text-2);font-size:12.5px;flex-wrap:wrap}
+.meta span{display:inline-flex;align-items:center;gap:4px}
+.meta svg{width:14px;height:14px;color:var(--text-3)}
+.loc{color:var(--text-2);font-size:12.5px;display:flex;align-items:center;gap:4px}
+.loc svg{width:14px;height:14px;color:var(--text-3);flex:none}
+.card-foot{display:flex;gap:6px;padding:10px 14px;border-top:1px solid var(--border);background:var(--surface-2)}
+.card-foot .no{margin-right:auto;color:var(--text-3);font-size:12px;align-self:center}
+
+/* ---------- table ---------- */
+.table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:var(--surface-2);font-weight:600;color:var(--text-2);font-size:12px;position:sticky;top:0;cursor:pointer;user-select:none}
+th.sorted{color:var(--primary)}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#f8faff}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+td .t{max-width:320px;overflow:hidden;text-overflow:ellipsis;display:block}
+.mini{width:44px;height:32px;border-radius:6px;object-fit:cover;background:#eef2ff;display:block}
+
+/* ---------- empty / skeleton ---------- */
+.empty{background:var(--surface);border:1px dashed var(--border-2);border-radius:var(--radius);padding:50px 20px;text-align:center;color:var(--text-2)}
+.empty svg{width:42px;height:42px;color:var(--text-3)}
+.sk{background:linear-gradient(90deg,#eceef2 25%,#f6f7f9 37%,#eceef2 63%);background-size:400% 100%;animation:sk 1.3s infinite;border-radius:8px}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* ---------- drawer / modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(17,24,39,.45);z-index:50;opacity:0;pointer-events:none;transition:.2s}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);z-index:60;transform:translateX(100%);transition:.25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow-lg)}
+.drawer.open{transform:none}
+.d-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.d-body{overflow:auto;flex:1}
+.d-img{aspect-ratio:16/10;background:#eef2ff;position:relative}
+.d-img img{width:100%;height:100%;object-fit:cover;display:block}
+.d-sec{padding:16px 20px}
+.d-title{font-size:18px;font-weight:600;margin:6px 0 2px}
+.d-price{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.kv div{background:var(--surface);padding:10px 12px}
+.kv .k{font-size:11.5px;color:var(--text-3);font-weight:500}
+.kv .v{font-weight:600;word-break:break-word}
+.d-actions{display:flex;flex-wrap:wrap;gap:8px}
+.msg-preview{background:#f0f2f5;border-radius:16px;padding:12px 14px;white-space:pre-wrap;font-size:13px;line-height:1.55;border-top-left-radius:4px}
+.d-foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--border)}
+
+.modal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;pointer-events:none}
+.modal .box{pointer-events:auto;width:100%;max-width:760px;max-height:calc(100vh - 32px);background:var(--surface);border-radius:18px;box-shadow:var(--shadow-lg);display:flex;flex-direction:column;transform:translateY(12px) scale(.98);opacity:0;transition:.2s}
+.modal.open .box{transform:none;opacity:1}
+.modal:not(.open){visibility:hidden}
+.m-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center}
+.m-head h2{font-size:17px;margin:0}
+.m-body{padding:18px 20px;overflow:auto}
+.m-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.form-grid .c2{grid-column:span 2}.form-grid .c4{grid-column:span 4}
+.hint{font-size:11.5px;color:var(--text-3);margin-top:4px}
+.req::after{content:" *";color:var(--red)}
+.fsec{grid-column:span 4;font-size:12px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:.06em;margin-top:4px}
+.img-prev{grid-column:span 4;display:flex;gap:12px;align-items:center}
+.img-prev img{width:120px;height:76px;object-fit:cover;border-radius:10px;border:1px solid var(--border);background:#eef2ff}
+.confirm .box{max-width:420px}
+
+/* ---------- toast ---------- */
+#toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{background:#111827;color:#fff;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow-lg);font-weight:500;animation:tin .2s;display:flex;gap:8px;align-items:center;max-width:90vw}
+.toast.err{background:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- inquiries ---------- */
+.inq-item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);align-items:flex-start}
+.inq-item:last-child{border-bottom:0}
+.avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#c7d2fe,#ddd6fe);display:grid;place-items:center;font-weight:700;color:#4338ca;flex:none;font-size:13px}
+.bubble{background:#f0f2f5;border-radius:14px;border-top-left-radius:4px;padding:8px 12px;display:inline-block;max-width:100%;word-break:break-word}
+.inq-meta{font-size:12px;color:var(--text-3);margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{background:var(--primary-50);color:var(--primary-600);border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;cursor:pointer;border:0}
+
+.demo-banner{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:8px 14px;border-radius:10px;margin-bottom:14px;font-size:13px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1100px){.filters{grid-template-columns:repeat(3,1fr)}.stats{grid-template-columns:repeat(3,1fr)}.stats .stat:nth-child(n+4){display:none}}
+@media (max-width:720px){
+  main{padding:12px}.top-in{padding:8px 12px;flex-wrap:wrap}.brand small{display:none}
+  .tabs{order:3;width:100%;margin:0}.tab{flex:1;justify-content:center}
+  .stats{grid-template-columns:repeat(2,1fr)}.stats .stat:nth-child(3){display:none}
+  .filters{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr 1fr}.form-grid .c4,.fsec,.img-prev{grid-column:span 2}
+  .hide-sm{display:none!important}.grid{grid-template-columns:1fr}
+  .modal{padding:0;place-items:end}.modal .box{max-height:92vh;border-radius:18px 18px 0 0}
+}
+</style>
+</head>
+<body>
+
+<!-- SVG icons -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+  <symbol id="i-area" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></symbol>
+  <symbol id="i-door" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 21h16M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M14 12h.01"/></symbol>
+  <symbol id="i-floor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3C7 3 3 6.6 3 11c0 2.4 1.2 4.6 3.1 6.1V21l3.4-1.9c.8.2 1.6.3 2.5.3 5 0 9-3.6 9-8.2S17 3 12 3z"/><path d="m7.5 13 3-3 2.5 2.5 3.5-3.5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></symbol>
+  <symbol id="i-img" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></symbol>
+  <symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></symbol>
+</svg>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <form class="login-card" id="loginForm" autocomplete="off">
+    <div class="logo"><svg><use href="#i-home"/></svg></div>
+    <h1>Үл хөдлөхийн туслах</h1>
+    <p>Зарын жагсаалтаа удирдах хэсэг</p>
+    <label class="sr" for="pin">PIN код</label>
+    <input id="pin" class="input pin" type="password" inputmode="numeric" placeholder="••••" autofocus>
+    <div class="err" id="loginErr"></div>
+    <button class="btn primary" style="width:100%;justify-content:center;height:44px" id="loginBtn">Нэвтрэх</button>
+  </form>
+</section>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="top-in">
+      <div class="brand">
+        <div class="logo"><svg><use href="#i-home"/></svg></div>
+        <div>Үл хөдлөхийн туслах<small id="agentLabel">Google Sheet-тэй холбогдсон</small></div>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="listings">Зарууд</button>
+        <button class="tab" data-tab="inquiries">Messenger лавлагаа <span class="count hidden" id="inqCount"></span></button>
+      </nav>
+      <div class="spacer"></div>
+      <a class="btn ghost icon hide-sm" title="Google Sheet нээх" target="_blank" href="https://docs.google.com/spreadsheets/d/1QrWDoKArU3WQC1xnc4ZHBTKY3d9YCpkBWtoLe9_YbWg/edit"><svg><use href="#i-sheet"/></svg></a>
+      <button class="btn ghost icon" id="refreshBtn" title="Шинэчлэх"><svg><use href="#i-refresh"/></svg></button>
+      <button class="btn ghost icon" id="logoutBtn" title="Гарах"><svg><use href="#i-logout"/></svg></button>
+      <button class="btn primary" id="addBtn"><svg><use href="#i-plus"/></svg><span>Зар нэмэх</span></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="demo-banner hidden" id="demoBanner">⚠️ Демо горим: Google Apps Script-ээс гадуур нээгдсэн тул жишээ өгөгдөл ашиглаж байна. Өөрчлөлт зөвхөн энэ браузерт хадгалагдана.</div>
+
+    <!-- ===== Listings view ===== -->
+    <section id="view-listings">
+      <div class="stats" id="stats"></div>
+
+      <div class="toolbar">
+        <div class="tb-row">
+          <div class="search">
+            <svg><use href="#i-search"/></svg>
+            <input id="q" class="input" placeholder="Хайх: гарчиг, хотхон, ID, лавлах дугаар…">
+          </div>
+          <div class="seg" id="dealSeg">
+            <button data-v="" class="on">Бүгд</button>
+            <button data-v="Худалдах">Худалдах</button>
+            <button data-v="Түрээслэх">Түрээслэх</button>
+          </div>
+          <button class="btn" id="toggleFilters"><svg><use href="#i-filter"/></svg>Шүүлтүүр<span id="fCount"></span></button>
+          <select class="select" id="sort" style="width:auto">
+            <option value="no-desc">Шинэ эхэндээ</option>
+            <option value="no-asc">Хуучин эхэндээ</option>
+            <option value="price-asc">Үнэ: бага → их</option>
+            <option value="price-desc">Үнэ: их → бага</option>
+            <option value="area-desc">Талбай: том → жижиг</option>
+            <option value="ppm-asc">1м² үнэ: бага → их</option>
+          </select>
+          <div class="seg hide-sm" id="viewSeg">
+            <button data-v="grid" class="on" title="Карт"><svg width="16" height="16"><use href="#i-grid"/></svg></button>
+            <button data-v="table" title="Хүснэгт"><svg width="16" height="16"><use href="#i-list"/></svg></button>
+          </div>
+        </div>
+        <div class="filters hidden" id="filters">
+          <div><label class="f" for="fType">Төрөл</label><select class="select" id="fType"></select></div>
+          <div><label class="f" for="fStatus">Төлөв</label><select class="select" id="fStatus"></select></div>
+          <div><label class="f" for="fDistrict">Дүүрэг / Сум</label><select class="select" id="fDistrict"></select></div>
+          <div><label class="f" for="fRooms">Өрөө</label><select class="select" id="fRooms"></select></div>
+          <div><label class="f">Үнэ (сая ₮)</label><div class="range"><input class="input" id="fPmin" type="number" min="0" placeholder="Доод"><input class="input" id="fPmax" type="number" min="0" placeholder="Дээд"></div></div>
+          <div><label class="f">Талбай (м²)</label><div class="range"><input class="input" id="fAmin" type="number" min="0" placeholder="Доод"><input class="input" id="fAmax" type="number" min="0" placeholder="Дээд"></div></div>
+        </div>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="result-bar"><span id="resultCount"></span><button class="btn ghost sm hidden" id="clearAll">Шүүлтүүр цэвэрлэх</button></div>
+      <div id="results"></div>
+    </section>
+
+    <!-- ===== Inquiries view ===== -->
+    <section id="view-inquiries" class="hidden">
+      <div class="toolbar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="search"><svg><use href="#i-search"/></svg><input id="iq" class="input" placeholder="Мессежээр хайх…"></div>
+        <span style="color:var(--text-2);font-size:13px">Facebook Messenger-ээр ирсэн асуултууд ба chatbot-ын илгээсэн зарууд</span>
+      </div>
+      <div class="table-wrap" id="inqList"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ DRAWER ============ -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="d-head">
+    <strong id="dNo" style="font-size:13px;color:var(--text-3)"></strong>
+    <div class="spacer"></div>
+    <button class="btn ghost icon" data-close><svg><use href="#i-x"/></svg></button>
+  </div>
+  <div class="d-body" id="dBody"></div>
+  <div class="d-foot">
+    <button class="btn" id="dDelete" style="color:var(--red)"><svg><use href="#i-trash"/></svg>Устгах</button>
+    <div class="spacer"></div>
+    <button class="btn primary" id="dEdit"><svg><use href="#i-edit"/></svg>Засах</button>
+  </div>
+</aside>
+
+<!-- ============ FORM MODAL ============ -->
+<div class="modal" id="formModal">
+  <form class="box" id="form" novalidate>
+    <div class="m-head"><h2 id="formTitle">Зар нэмэх</h2><div class="spacer"></div><button type="button" class="btn ghost icon" data-close><svg><use href="#i-x"/></svg></button></div>
+    <div class="m-body">
+      <div class="form-grid">
+        <div class="fsec">Үндсэн</div>
+        <div class="c4"><label class="f req" for="f_title">Гарчиг</label><input class="input" id="f_title" name="title" required placeholder="ж: Нисэх лессо 2 өрөө орон сууц худалдана"></div>
+        <div><label class="f req" for="f_deal">Гүйлгээ</label><select class="select" id="f_deal" name="deal" required><option>Худалдах</option><option>Түрээслэх</option></select></div>
+        <div><label class="f req" for="f_type">Төрөл</label><input class="input" id="f_type" name="type" list="dlType" required></div>
+        <div><label class="f" for="f_status">Төлөв</label><input class="input" id="f_status" name="status" list="dlStatus" value="Идэвхтэй"></div>
+        <div><label class="f" for="f_year">Ашиглалтад орсон он</label><input class="input" id="f_year" name="year" inputmode="numeric" placeholder="2026"></div>
+
+        <div class="fsec">Үнэ ба хэмжээ</div>
+        <div class="c2"><label class="f req" for="f_price">Үнэ (₮)</label><input class="input" id="f_price" name="price" inputmode="numeric" required placeholder="185,000,000"><div class="hint" id="priceHint">&nbsp;</div></div>
+        <div><label class="f" for="f_area">Талбай (м²)</label><input class="input" id="f_area" name="area" inputmode="decimal" placeholder="55.3"></div>
+        <div><label class="f">1 м² үнэ</label><input class="input" id="f_ppm" disabled placeholder="Автоматаар"></div>
+        <div><label class="f" for="f_rooms">Өрөө</label><input class="input" id="f_rooms" name="rooms" inputmode="numeric"></div>
+        <div><label class="f" for="f_floor">Давхар</label><input class="input" id="f_floor" name="floor" placeholder="5, 10+, Basement"></div>
+
+        <div class="fsec">Байршил</div>
+        <div><label class="f" for="f_district">Дүүрэг / Сум</label><input class="input" id="f_district" name="district" list="dlDistrict"></div>
+        <div><label class="f" for="f_khoroo">Хороо</label><input class="input" id="f_khoroo" name="khoroo" list="dlKhoroo" placeholder="11-р хороо"></div>
+        <div class="c2"><label class="f" for="f_project">Хотхон / Төсөл</label><input class="input" id="f_project" name="project" list="dlProject"></div>
+
+        <div class="fsec">Зураг ба холбоос</div>
+        <div class="c4"><label class="f" for="f_image">Зургийн линк (URL)</label><input class="input" id="f_image" name="image" type="url" placeholder="https://…jpg"></div>
+        <div class="img-prev hidden" id="imgPrev"><img alt=""><span class="hint">Зургийн урьдчилсан харагдац</span></div>
+        <div class="c2"><label class="f" for="f_listingId">Зарын ID</label><input class="input" id="f_listingId" name="listingId" placeholder="119009540-256"><div class="hint">remax.mn линк автоматаар үүснэ</div></div>
+        <div class="c2"><label class="f" for="f_ref">Лавлах дугаар</label><input class="input" id="f_ref" name="ref" placeholder="Кадастр / гэрчилгээний дугаар"></div>
+        <div class="c4"><label class="f" for="f_link">Зарын линк (заавал биш)</label><input class="input" id="f_link" name="link" type="url" placeholder="Зарын ID байхгүй бол өөр линк оруулж болно"></div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button type="button" class="btn" data-close>Болих</button>
+      <button class="btn primary" id="saveBtn">Хадгалах</button>
+    </div>
+  </form>
+</div>
+
+<!-- ============ CONFIRM ============ -->
+<div class="modal confirm" id="confirmModal">
+  <div class="box">
+    <div class="m-body" style="padding:24px">
+      <h2 style="margin:0 0 6px;font-size:17px" id="cTitle">Устгах уу?</h2>
+      <p style="margin:0;color:var(--text-2)" id="cText"></p>
+    </div>
+    <div class="m-foot">
+      <button class="btn" data-close>Болих</button>
+      <button class="btn danger" id="cOk">Устгах</button>
+    </div>
+  </div>
+</div>
+
+<datalist id="dlType"></datalist><datalist id="dlStatus"></datalist><datalist id="dlDistrict"></datalist><datalist id="dlKhoroo"></datalist><datalist id="dlProject"></datalist>
+<div id="toasts"></div>
+
+<script>
+/* =====================================================================
+   API layer — Apps Script (google.script.run) эсвэл демо (localStorage)
+   ===================================================================== */
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+const DEFAULT_STATUSES = ['Идэвхтэй', 'Худалдах тохиролцоо хийгдсэн', 'Түр зогсоосон', 'Зарагдсан', 'Түрээслэгдсэн'];
+const DEFAULT_TYPES = ['Орон сууц', 'Газар', 'Үйлчилгээний талбай-жижиглэн', 'Орон сууцны блок барилга', 'Хашаа байшин', 'Зогсоол', 'Бизнес', 'Оффис'];
+
+function gas(fn, ...args) {
+  return new Promise((res, rej) => {
+    google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(new Error(e && e.message || e)))[fn](...args);
+  });
+}
+
+const demo = {
+  key: 'rea_demo_v1',
+  load() {
+    try { const s = localStorage.getItem(this.key); if (s) return JSON.parse(s); } catch (e) {}
+    return DEMO_DATA.map(r => ({ ...r }));
+  },
+  save(list) { localStorage.setItem(this.key, JSON.stringify(list)); }
+};
+
+const api = {
+  login: pin => IS_GAS ? gas('apiLogin', pin) : Promise.resolve({ ok: true, pageUsername: 'yourpage', agentName: 'Демо агент', agentPhone: '9911-xxxx' }),
+  list: pin => IS_GAS ? gas('apiList', pin) : Promise.resolve(demo.load()),
+  save: (pin, item) => {
+    if (IS_GAS) return gas('apiSave', pin, item);
+    const list = demo.load();
+    if (!item.no) { item.no = String(Math.max(0, ...list.map(x => +x.no || 0)) + 1); list.push(item); }
+    else { const i = list.findIndex(x => String(x.no) === String(item.no)); list[i] = item; }
+    item.ppm = item.area ? item.price / item.area : '';
+    if (!item.link && item.listingId) item.link = 'https://www.remax.mn/mn-mn/листингүүд/x/x/x/' + item.listingId;
+    demo.save(list); return Promise.resolve(item);
+  },
+  remove: (pin, no) => {
+    if (IS_GAS) return gas('apiDelete', pin, no);
+    demo.save(demo.load().filter(x => String(x.no) !== String(no))); return Promise.resolve({ ok: true });
+  },
+  inquiries: pin => IS_GAS ? gas('apiInquiries', pin) : Promise.resolve(DEMO_INQ)
+};
+
+/* =====================================================================
+   State
+   ===================================================================== */
+const S = {
+  pin: sessionStorage.getItem('rea_pin') || '',
+  cfg: {},
+  items: [],
+  inq: [],
+  view: localStorage.getItem('rea_view') || 'grid',
+  sort: 'no-desc',
+  f: { q: '', deal: '', type: '', status: '', district: '', rooms: '', pmin: '', pmax: '', amin: '', amax: '' },
+  current: null
+};
+
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { if (v === '' || v == null) return NaN; return Number(String(v).replace(/[,\s₮]/g, '')); };
+const fmt = n => isNaN(n) || n === '' ? '—' : Math.round(n).toLocaleString('en-US');
+function short(n) {
+  n = Number(n); if (!n) return '—';
+  if (n >= 1e9) return (Math.round(n / 1e7) / 100).toLocaleString() + ' тэрбум₮';
+  if (n >= 1e6) return (Math.round(n / 1e5) / 10).toLocaleString() + ' сая₮';
+  return n.toLocaleString('en-US') + '₮';
+}
+function statusCls(s) {
+  s = (s || '').toLowerCase();
+  if (!s || s === 'идэвхтэй') return 'active';
+  if (/тохиролцоо|зогсоо|хүлээ/.test(s)) return 'pending';
+  return 'closed';
+}
+function toast(msg, isErr) {
+  const t = document.createElement('div'); t.className = 'toast' + (isErr ? ' err' : ''); t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), isErr ? 5000 : 2600);
+}
+function copy(text, label) {
+  const done = () => toast((label || 'Хуулсан') + ' ✓');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback());
+  else fallback();
+  function fallback() { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+}
+
+/* =====================================================================
+   Login
+   ===================================================================== */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pin = $('#pin').value.trim();
+  $('#loginBtn').disabled = true; $('#loginErr').textContent = '';
+  try { await doLogin(pin); }
+  catch (err) { $('#loginErr').textContent = err.message.replace(/^Error:\s*/, ''); }
+  finally { $('#loginBtn').disabled = false; }
+});
+async function doLogin(pin) {
+  S.cfg = await api.login(pin);
+  S.pin = pin; sessionStorage.setItem('rea_pin', pin);
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  if (!IS_GAS) $('#demoBanner').classList.remove('hidden');
+  if (S.cfg.agentName) $('#agentLabel').textContent = S.cfg.agentName;
+  loadAll();
+}
+$('#logoutBtn').onclick = () => { sessionStorage.removeItem('rea_pin'); location.reload(); };
+
+/* =====================================================================
+   Load
+   ===================================================================== */
+async function loadAll() {
+  renderSkeleton();
+  try {
+    S.items = (await api.list(S.pin)).map(normalize);
+    buildOptions(); render();
+  } catch (e) { handleErr(e); $('#results').innerHTML = `<div class="empty">Ачаалж чадсангүй: ${esc(e.message)}</div>`; }
+  api.inquiries(S.pin).then(r => { S.inq = r || []; renderInq(); }).catch(() => {});
+}
+function normalize(x) {
+  x.price = num(x.price); x.area = num(x.area);
+  x.ppm = !isNaN(num(x.ppm)) ? num(x.ppm) : (x.area ? x.price / x.area : NaN);
+  for (const k of ['no','deal','type','status','rooms','floor','year','district','khoroo','project','title','image','link','listingId','ref']) x[k] = x[k] == null ? '' : String(x[k]);
+  x._hay = [x.title, x.project, x.district, x.khoroo, x.type, x.listingId, x.ref, x.no, x.deal].join(' ').toLowerCase();
+  return x;
+}
+function handleErr(e) {
+  const m = String(e.message || e);
+  if (/PIN/.test(m)) { sessionStorage.removeItem('rea_pin'); toast('Нэвтрэх эрх дууссан', true); setTimeout(() => location.reload(), 1200); }
+  else toast(m.replace(/^Error:\s*/, ''), true);
+}
+$('#refreshBtn').onclick = () => { loadAll(); toast('Sheet-ээс шинэчиллээ'); };
+
+/* =====================================================================
+   Filters
+   ===================================================================== */
+function uniq(key) {
+  const m = new Map();
+  S.items.forEach(x => { if (x[key]) m.set(x[key], (m.get(x[key]) || 0) + 1); });
+  return [...m.entries()].sort((a, b) => b[1] - a[1]);
+}
+function fillSelect(sel, entries, allLabel) {
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${allLabel}</option>` + entries.map(([v, c]) => `<option value="${esc(v)}">${esc(v)} (${c})</option>`).join('');
+  sel.value = cur;
+}
+function fillList(id, vals) { $(id).innerHTML = [...new Set(vals)].filter(Boolean).map(v => `<option value="${esc(v)}">`).join(''); }
+function buildOptions() {
+  fillSelect($('#fType'), uniq('type'), 'Бүх төрөл');
+  fillSelect($('#fStatus'), uniq('status'), 'Бүх төлөв');
+  fillSelect($('#fDistrict'), uniq('district'), 'Бүх байршил');
+  fillSelect($('#fRooms'), uniq('rooms').sort((a, b) => a[0] - b[0]), 'Бүгд');
+  fillList('#dlType', [...DEFAULT_TYPES, ...uniq('type').map(e => e[0])]);
+  fillList('#dlStatus', [...DEFAULT_STATUSES, ...uniq('status').map(e => e[0])]);
+  fillList('#dlDistrict', uniq('district').map(e => e[0]));
+  fillList('#dlKhoroo', uniq('khoroo').map(e => e[0]));
+  fillList('#dlProject', uniq('project').map(e => e[0]));
+}
+
+const fMap = { fType: 'type', fStatus: 'status', fDistrict: 'district', fRooms: 'rooms', fPmin: 'pmin', fPmax: 'pmax', fAmin: 'amin', fAmax: 'amax' };
+Object.entries(fMap).forEach(([id, k]) => $('#' + id).addEventListener('input', e => { S.f[k] = e.target.value; render(); }));
+let qT; $('#q').addEventListener('input', e => { clearTimeout(qT); qT = setTimeout(() => { S.f.q = e.target.value; render(); }, 120); });
+$('#dealSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.f.deal = b.dataset.v; render(); });
+$('#viewSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; localStorage.setItem('rea_view', S.view); render(); });
+$('#sort').addEventListener('change', e => { S.sort = e.target.value; render(); });
+$('#toggleFilters').onclick = () => $('#filters').classList.toggle('hidden');
+$('#clearAll').onclick = () => { Object.keys(S.f).forEach(k => S.f[k] = ''); syncInputs(); render(); };
+
+function syncInputs() {
+  Object.entries(fMap).forEach(([id, k]) => $('#' + id).value = S.f[k]);
+  $('#q').value = S.f.q;
+}
+
+function filtered() {
+  const f = S.f, words = f.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const pmin = num(f.pmin) * 1e6, pmax = num(f.pmax) * 1e6, amin = num(f.amin), amax = num(f.amax);
+  let r = S.items.filter(x =>
+    (!words.length || words.every(w => x._hay.includes(w))) &&
+    (!f.deal || x.deal === f.deal) && (!f.type || x.type === f.type) &&
+    (!f.status || x.status === f.status) && (!f.district || x.district === f.district) &&
+    (!f.rooms || x.rooms === f.rooms) &&
+    (isNaN(pmin) || x.price >= pmin) && (isNaN(pmax) || x.price <= pmax) &&
+    (isNaN(amin) || x.area >= amin) && (isNaN(amax) || x.area <= amax));
+  const [k, dir] = S.sort.split('-'), d = dir === 'asc' ? 1 : -1;
+  r.sort((a, b) => {
+    const va = k === 'no' ? +a.no : a[k], vb = k === 'no' ? +b.no : b[k];
+    const na = isNaN(va), nb = isNaN(vb); if (na && nb) return 0; if (na) return 1; if (nb) return -1;
+    return (va - vb) * d;
+  });
+  return r;
+}
+
+/* =====================================================================
+   Render
+   ===================================================================== */
+function render() {
+  $$('#dealSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.f.deal));
+  $$('#viewSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+  renderStats(); renderChips();
+  const list = filtered();
+  $('#resultCount').innerHTML = `<b>${list.length}</b> / ${S.items.length} зар`;
+  const box = $('#results');
+  if (!list.length) {
+    box.innerHTML = `<div class="empty"><svg><use href="#i-search"/></svg><p style="margin:8px 0 12px">Тохирох зар олдсонгүй</p><button class="btn" onclick="$('#clearAll').click()">Шүүлтүүр цэвэрлэх</button></div>`;
+    return;
+  }
+  const mobile = matchMedia('(max-width:720px)').matches;
+  box.innerHTML = (S.view === 'table' && !mobile) ? tableHTML(list) : `<div class="grid">${list.map(cardHTML).join('')}</div>`;
+}
+
+function renderStats() {
+  const it = S.items, act = it.filter(x => statusCls(x.status) === 'active');
+  const sale = it.filter(x => x.deal === 'Худалдах'), rent = it.filter(x => x.deal === 'Түрээслэх');
+  const apt = sale.filter(x => /Орон сууц/.test(x.type) && x.ppm);
+  const avg = apt.length ? apt.reduce((s, x) => s + x.ppm, 0) / apt.length : 0;
+  const card = (k, v, s, color, action) => `<div class="stat" onclick="${action}"><div class="k"><span class="dot" style="background:${color}"></span>${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  $('#stats').innerHTML =
+    card('Нийт зар', it.length, uniq('district').length + ' байршилд', '#6b7280', "quick({})") +
+    card('Идэвхтэй', act.length, Math.round(act.length / (it.length || 1) * 100) + '% нь', 'var(--green)', "quick({status:'Идэвхтэй'})") +
+    card('Худалдах', sale.length, sale.length ? short(Math.min(...sale.map(x => x.price))) + ' – ' + short(Math.max(...sale.map(x => x.price))) : '', 'var(--primary)', "quick({deal:'Худалдах'})") +
+    card('Түрээслэх', rent.length, rent.length ? short(Math.min(...rent.map(x => x.price))) + ' – ' + short(Math.max(...rent.map(x => x.price))) + '/сар' : '', 'var(--violet)', "quick({deal:'Түрээслэх'})") +
+    card('Орон сууц дундаж', avg ? short(avg) : '—', '1 м² үнэ (худалдах)', 'var(--amber)', "quick({deal:'Худалдах',type:'Орон сууц'})");
+}
+function quick(o) { Object.keys(S.f).forEach(k => S.f[k] = o[k] || ''); syncInputs(); render(); }
+
+function renderChips() {
+  const L = { type: 'Төрөл', status: 'Төлөв', district: 'Байршил', rooms: 'Өрөө', pmin: 'Үнэ ≥', pmax: 'Үнэ ≤', amin: 'Талбай ≥', amax: 'Талбай ≤', q: 'Хайлт', deal: 'Гүйлгээ' };
+  const unit = { pmin: ' сая', pmax: ' сая', amin: 'м²', amax: 'м²' };
+  const active = Object.entries(S.f).filter(([, v]) => v !== '');
+  $('#chips').innerHTML = active.map(([k, v]) => `<span class="chip">${L[k]}: ${esc(v)}${unit[k] || ''}<button onclick="S.f['${k}']='';syncInputs();render()" aria-label="Арилгах">×</button></span>`).join('');
+  $('#chips').classList.toggle('hidden', !active.length);
+  $('#clearAll').classList.toggle('hidden', !active.length);
+  const n = ['type', 'status', 'district', 'rooms', 'pmin', 'pmax', 'amin', 'amax'].filter(k => S.f[k] !== '').length;
+  $('#fCount').textContent = n ? ` (${n})` : '';
+}
+
+function imgTag(x, cls) {
+  return x.image ? `<img ${cls ? `class="${cls}"` : ''} src="${esc(x.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'noimg',innerHTML:'<svg><use href=&quot;#i-img&quot;/></svg>'}))">` : (cls ? `<div class="${cls}"></div>` : `<div class="noimg"><svg><use href="#i-img"/></svg></div>`);
+}
+
+function cardHTML(x) {
+  const rent = x.deal === 'Түрээслэх';
+  return `<article class="card" onclick="openDetail('${esc(x.no)}')">
+    <div class="thumb">${imgTag(x)}
+      <div class="badges"><span class="badge ${rent ? 'rent' : 'sale'}">${esc(x.deal || '—')}</span><span class="badge">${esc(x.type)}</span></div>
+      ${statusCls(x.status) !== 'active' ? `<span class="status ${statusCls(x.status)}">${esc(x.status)}</span>` : ''}
+    </div>
+    <div class="card-body">
+      <div class="price">${short(x.price)}${rent ? ' <small>/сар</small>' : ''}${!isNaN(x.ppm) && x.ppm ? ` <small>· ${short(x.ppm)}/м²</small>` : ''}</div>
+      <div class="ctitle">${esc(x.title)}</div>
+      <div class="meta">
+        ${x.area ? `<span><svg><use href="#i-area"/></svg>${x.area} м²</span>` : ''}
+        ${x.rooms ? `<span><svg><use href="#i-door"/></svg>${esc(x.rooms)} өрөө</span>` : ''}
+        ${x.floor ? `<span><svg><use href="#i-floor"/></svg>${esc(x.floor)} давхар</span>` : ''}
+      </div>
+      <div class="loc"><svg><use href="#i-pin"/></svg>${esc([x.district, x.khoroo, x.project].filter(Boolean).join(' · ') || '—')}</div>
+    </div>
+    <div class="card-foot" onclick="event.stopPropagation()">
+      <span class="no">№${esc(x.no)}</span>
+      <button class="btn sm icon ghost" title="Messenger-т илгээх текст хуулах" onclick="copy(botText(byNo('${esc(x.no)}')),'Мессеж хуулсан')"><svg><use href="#i-msg"/></svg></button>
+      <button class="btn sm icon ghost" title="Засах" onclick="openForm(byNo('${esc(x.no)}'))"><svg><use href="#i-edit"/></svg></button>
+      <button class="btn sm icon ghost" title="Устгах" style="color:var(--red)" onclick="askDelete(byNo('${esc(x.no)}'))"><svg><use href="#i-trash"/></svg></button>
+    </div>
+  </article>`;
+}
+
+function tableHTML(list) {
+  const cols = [['no', '№'], ['', ''], ['title', 'Гарчиг'], ['deal', 'Гүйлгээ'], ['type', 'Төрөл'], ['status', 'Төлөв'], ['price', 'Үнэ (₮)'], ['area', 'м²'], ['ppm', '1м² үнэ'], ['rooms', 'Өрөө'], ['floor', 'Давхар'], ['district', 'Байршил'], ['project', 'Хотхон'], ['listingId', 'Зарын ID'], ['', '']];
+  const sk = S.sort.split('-')[0];
+  return `<div class="table-wrap"><table><thead><tr>${cols.map(([k, l]) => `<th class="${k === sk ? 'sorted' : ''}" ${['price', 'area', 'ppm', 'no'].includes(k) ? `onclick="toggleSort('${k}')"` : ''}>${l}${k === sk ? (S.sort.endsWith('asc') ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr></thead><tbody>${
+    list.map(x => `<tr onclick="openDetail('${esc(x.no)}')">
+      <td>${esc(x.no)}</td><td>${imgTag(x, 'mini')}</td><td><span class="t" title="${esc(x.title)}">${esc(x.title)}</span></td>
+      <td>${esc(x.deal)}</td><td>${esc(x.type)}</td><td><span class="status ${statusCls(x.status)}">${esc(x.status || 'Идэвхтэй')}</span></td>
+      <td class="num"><b>${fmt(x.price)}</b></td><td class="num">${x.area || ''}</td><td class="num">${fmt(x.ppm)}</td>
+      <td>${esc(x.rooms)}</td><td>${esc(x.floor)}</td><td>${esc([x.district, x.khoroo].filter(Boolean).join(', '))}</td><td>${esc(x.project)}</td><td>${esc(x.listingId)}</td>
+      <td onclick="event.stopPropagation()"><button class="btn sm icon ghost" onclick="openForm(byNo('${esc(x.no)}'))" title="Засах"><svg><use href="#i-edit"/></svg></button><button class="btn sm icon ghost" style="color:var(--red)" onclick="askDelete(byNo('${esc(x.no)}'))" title="Устгах"><svg><use href="#i-trash"/></svg></button></td>
+    </tr>`).join('')}</tbody></table></div>`;
+}
+function toggleSort(k) { const [ck, d] = S.sort.split('-'); S.sort = k + '-' + (ck === k && d === 'desc' ? 'asc' : 'desc'); const o = [...$('#sort').options].find(o => o.value === S.sort); $('#sort').value = o ? S.sort : $('#sort').value; render(); }
+
+function renderSkeleton() {
+  $('#stats').innerHTML = Array(5).fill('<div class="stat"><div class="sk" style="height:14px;width:60%"></div><div class="sk" style="height:26px;width:40%;margin-top:8px"></div></div>').join('');
+  $('#results').innerHTML = `<div class="grid">${Array(8).fill('<div class="card"><div class="thumb sk" style="border-radius:0"></div><div class="card-body"><div class="sk" style="height:20px;width:50%"></div><div class="sk" style="height:14px"></div><div class="sk" style="height:14px;width:70%"></div></div></div>').join('')}</div>`;
+}
+
+const byNo = no => S.items.find(x => String(x.no) === String(no));
+
+/* =====================================================================
+   Messenger text (Bot.gs-ийн detailText_-тэй ижил формат)
+   ===================================================================== */
+function botText(x) {
+  const L = [`🏠 ${x.title}`, '', `📌 ${x.deal} · ${x.type}`, `💰 Үнэ: ${fmt(x.price)}₮${x.deal === 'Түрээслэх' ? ' / сар' : ''}`];
+  if (x.area) L.push(`📐 Талбай: ${x.area} м²${x.ppm ? `  (1м² = ${fmt(x.ppm)}₮)` : ''}`);
+  if (x.rooms) L.push(`🚪 Өрөө: ${x.rooms}`);
+  if (x.floor) L.push(`🏢 Давхар: ${x.floor}`);
+  if (x.year) L.push(`📅 Ашиглалтад орсон: ${x.year}`);
+  const loc = [x.district, x.khoroo].filter(Boolean).join(', '); if (loc) L.push(`📍 Байршил: ${loc}`);
+  if (x.project) L.push(`🏘 Хотхон/Төсөл: ${x.project}`);
+  if (x.listingId) L.push(`🆔 Зарын ID: ${x.listingId}`);
+  if (x.link) L.push(`🔗 ${x.link}`);
+  if (S.cfg.agentPhone) L.push('', `📞 Холбогдох: ${S.cfg.agentPhone}${S.cfg.agentName ? ` (${S.cfg.agentName})` : ''}`);
+  return L.join('\n');
+}
+function mmeLink(x) {
+  const key = x.listingId || ('no' + x.no);
+  return S.cfg.pageUsername ? `https://m.me/${S.cfg.pageUsername}?ref=${encodeURIComponent(x.listingId || x.no)}` : '';
+}
+
+/* =====================================================================
+   Detail drawer
+   ===================================================================== */
+function openDetail(no) {
+  const x = byNo(no); if (!x) return; S.current = x;
+  const rent = x.deal === 'Түрээслэх', mme = mmeLink(x);
+  const kv = [['Гүйлгээ', x.deal], ['Төрөл', x.type], ['Талбай', x.area ? x.area + ' м²' : ''], ['1 м² үнэ', !isNaN(x.ppm) && x.ppm ? fmt(x.ppm) + '₮' : ''],
+    ['Өрөө', x.rooms], ['Давхар', x.floor], ['Ашиглалтад орсон', x.year], ['Дүүрэг / Сум', x.district], ['Хороо', x.khoroo], ['Хотхон / Төсөл', x.project],
+    ['Зарын ID', x.listingId], ['Лавлах дугаар', x.ref]].filter(([, v]) => v !== '' && v != null);
+  $('#dNo').textContent = '№' + x.no;
+  $('#dBody').innerHTML = `
+    <div class="d-img">${x.image ? `<a href="${esc(x.image)}" target="_blank">${imgTag(x)}</a>` : `<div class="thumb" style="height:100%">${imgTag(x)}</div>`}</div>
+    <div class="d-sec">
+      <span class="status ${statusCls(x.status)}">${esc(x.status || 'Идэвхтэй')}</span>
+      <div class="d-title">${esc(x.title)}</div>
+      <div class="d-price">${fmt(x.price)}₮ <span style="font-size:14px;color:var(--text-3);font-weight:500">${rent ? '/ сар' : ''} (${short(x.price)})</span></div>
+    </div>
+    <div class="d-sec" style="padding-top:0"><div class="kv">${kv.map(([k, v]) => `<div><div class="k">${k}</div><div class="v">${esc(v)}</div></div>`).join('')}${kv.length % 2 ? '<div></div>' : ''}</div></div>
+    <div class="d-sec" style="padding-top:0">
+      <div class="d-actions">
+        ${x.link ? `<a class="btn sm" href="${esc(x.link)}" target="_blank"><svg><use href="#i-ext"/></svg>Зар үзэх</a>` : ''}
+        <button class="btn sm" onclick="copy(botText(S.current),'Мессеж хуулсан')"><svg><use href="#i-copy"/></svg>Мессеж хуулах</button>
+        ${mme ? `<button class="btn sm" onclick="copy('${esc(mme)}','Messenger линк хуулсан')"><svg><use href="#i-msg"/></svg>m.me линк хуулах</button>` : ''}
+      </div>
+      ${mme ? `<div class="hint" style="margin-top:8px">💡 m.me линкийг Facebook пост дээрээ тавибал хэрэглэгч дарахад chatbot шууд энэ зарын дэлгэрэнгүйг илгээнэ.</div>` : ''}
+    </div>
+    <div class="d-sec" style="padding-top:0">
+      <label class="f">Chatbot-ын илгээх мессеж</label>
+      <div class="msg-preview">${esc(botText(x))}</div>
+    </div>`;
+  $('#drawer').classList.add('open'); $('#overlay').classList.add('open'); $('#drawer').setAttribute('aria-hidden', 'false');
+}
+function closeAll() {
+  $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden', 'true');
+  $$('.modal').forEach(m => m.classList.remove('open')); $('#overlay').classList.remove('open');
+}
+function closeTop() {
+  const m = $$('.modal.open').pop();
+  if (m) { m.classList.remove('open'); if (!$('#drawer').classList.contains('open')) $('#overlay').classList.remove('open'); }
+  else closeAll();
+}
+$('#overlay').onclick = closeTop;
+document.addEventListener('click', e => { if (e.target.closest('[data-close]')) { e.preventDefault(); closeTop(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTop(); });
+$('#dEdit').onclick = () => openForm(S.current);
+$('#dDelete').onclick = () => askDelete(S.current);
+
+/* =====================================================================
+   Form
+   ===================================================================== */
+const FIELDS = ['title', 'deal', 'type', 'status', 'year', 'price', 'area', 'rooms', 'floor', 'district', 'khoroo', 'project', 'image', 'listingId', 'ref', 'link'];
+let editing = null;
+function openForm(x) {
+  editing = x || null;
+  $('#formTitle').textContent = x ? `Зар засах · №${x.no}` : 'Шинэ зар нэмэх';
+  FIELDS.forEach(k => {
+    const el = $('#f_' + k); let v = x ? x[k] : '';
+    if (k === 'price' && x) v = isNaN(x.price) ? '' : x.price.toLocaleString('en-US');
+    if (k === 'area' && x) v = isNaN(x.area) ? '' : x.area;
+    if (k === 'link' && x && x.listingId && x.link.endsWith(x.listingId)) v = '';
+    if (!x && k === 'status') v = 'Идэвхтэй';
+    if (!x && k === 'deal') v = S.f.deal || 'Худалдах';
+    el.value = v ?? '';
+    el.style.borderColor = '';
+  });
+  updateCalc(); updateImg();
+  $('#formModal').classList.add('open'); $('#overlay').classList.add('open');
+  setTimeout(() => $('#f_title').focus(), 50);
+}
+function updateCalc() {
+  const p = num($('#f_price').value), a = num($('#f_area').value);
+  $('#priceHint').textContent = p ? '≈ ' + short(p) : ' ';
+  $('#f_ppm').value = p && a ? fmt(p / a) + '₮' : '';
+}
+function updateImg() {
+  const u = $('#f_image').value.trim(), box = $('#imgPrev');
+  if (/^https?:\/\//.test(u)) { box.classList.remove('hidden'); box.querySelector('img').src = u; } else box.classList.add('hidden');
+}
+$('#f_price').addEventListener('input', e => {
+  const raw = e.target.value.replace(/[^\d]/g, '');
+  e.target.value = raw ? Number(raw).toLocaleString('en-US') : ''; updateCalc();
+});
+$('#f_area').addEventListener('input', updateCalc);
+$('#f_image').addEventListener('input', updateImg);
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const item = editing ? { no: editing.no } : {};
+  FIELDS.forEach(k => item[k] = $('#f_' + k).value.trim());
+  item.price = num(item.price); item.area = item.area === '' ? '' : num(item.area);
+  if (item.link === '' && item.listingId) item.link = '';
+  const bad = ['title', 'deal', 'type'].filter(k => !item[k]);
+  if (isNaN(item.price)) bad.push('price');
+  if (item.area !== '' && isNaN(item.area)) bad.push('area');
+  FIELDS.forEach(k => $('#f_' + k).style.borderColor = bad.includes(k) ? 'var(--red)' : '');
+  if (bad.length) { toast('Улаанаар тэмдэглэсэн талбаруудыг бөглөнө үү', true); return; }
+  const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = 'Хадгалж байна…';
+  try {
+    const saved = normalize(await api.save(S.pin, item));
+    const i = S.items.findIndex(x => String(x.no) === String(saved.no));
+    if (i >= 0) S.items[i] = saved; else S.items.push(saved);
+    buildOptions(); render();
+    $('#formModal').classList.remove('open');
+    if ($('#drawer').classList.contains('open')) openDetail(saved.no); else $('#overlay').classList.remove('open');
+    toast(editing ? 'Зар шинэчлэгдлээ — Sheet-д хадгалсан' : `№${saved.no} зар нэмэгдлээ — Sheet-д хадгалсан`);
+  } catch (err) { handleErr(err); }
+  finally { btn.disabled = false; btn.textContent = 'Хадгалах'; }
+});
+
+/* =====================================================================
+   Delete
+   ===================================================================== */
+function askDelete(x) {
+  if (!x) return;
+  $('#cText').innerHTML = `<b>№${esc(x.no)} · ${esc(x.title)}</b><br>Энэ мөр Google Sheet-ээс бүр мөсөн устна. Зарагдсан бол устгахын оронд <b>Төлөв</b>-ийг "Зарагдсан" болгож болно.`;
+  $('#confirmModal').classList.add('open'); $('#overlay').classList.add('open');
+  $('#cOk').onclick = async () => {
+    $('#cOk').disabled = true;
+    try {
+      await api.remove(S.pin, x.no);
+      S.items = S.items.filter(i => i !== x);
+      buildOptions(); render(); closeAll(); toast(`№${x.no} устгагдлаа`);
+    } catch (err) { handleErr(err); }
+    finally { $('#cOk').disabled = false; }
+  };
+}
+
+/* =====================================================================
+   Add / tabs
+   ===================================================================== */
+$('#addBtn').onclick = () => openForm(null);
+$$('.tab').forEach(t => t.onclick = () => {
+  $$('.tab').forEach(x => x.classList.toggle('active', x === t));
+  $('#view-listings').classList.toggle('hidden', t.dataset.tab !== 'listings');
+  $('#view-inquiries').classList.toggle('hidden', t.dataset.tab !== 'inquiries');
+  if (t.dataset.tab === 'inquiries') api.inquiries(S.pin).then(r => { S.inq = r || []; renderInq(); }).catch(handleErr);
+});
+
+/* =====================================================================
+   Inquiries
+   ===================================================================== */
+function renderInq() {
+  const q = ($('#iq').value || '').toLowerCase();
+  const list = S.inq.filter(i => !q || i.message.toLowerCase().includes(q));
+  const today = new Date().toDateString();
+  const todayN = S.inq.filter(i => new Date(i.time).toDateString() === today).length;
+  $('#inqCount').textContent = todayN; $('#inqCount').classList.toggle('hidden', !todayN);
+  if (!list.length) {
+    $('#inqList').innerHTML = `<div class="empty" style="border:0"><svg><use href="#i-msg"/></svg><p>Одоогоор лавлагаа алга. Facebook Messenger chatbot-ыг холбосны дараа энд харагдана.</p></div>`;
+    return;
+  }
+  $('#inqList').innerHTML = list.map(i => {
+    const nos = String(i.matches || '').split(/[,\s]+/).filter(Boolean);
+    const d = new Date(i.time);
+    return `<div class="inq-item">
+      <div class="avatar">${esc((i.name || 'FB').slice(0, 2).toUpperCase())}</div>
+      <div style="min-width:0;flex:1">
+        <div class="bubble">${esc(i.message)}</div>
+        <div class="inq-meta"><span>${isNaN(d) ? esc(i.time) : d.toLocaleString('mn-MN', { dateStyle: 'medium', timeStyle: 'short' })}</span><span>ID: ${esc(i.psid)}</span>
+          ${nos.length ? '· Илгээсэн: ' + nos.map(n => byNo(n) ? `<button class="pill" onclick="openDetail('${esc(n)}')" title="${esc(byNo(n).title)}">№${esc(n)}</button>` : `<span class="pill" style="opacity:.5">№${esc(n)}</span>`).join(' ') : '<span>· Илэрц байхгүй</span>'}
+        </div>
+      </div></div>`;
+  }).join('');
+}
+$('#iq').addEventListener('input', renderInq);
+addEventListener('resize', () => { clearTimeout(window._rz); window._rz = setTimeout(render, 150); });
+
+/* =====================================================================
+   Demo data (зөвхөн Apps Script-ээс гадуур нээх үед)
+   ===================================================================== */
+const DEMO_DATA = [
+  {no:'1',deal:'Худалдах',type:'Үйлчилгээний талбай-жижиглэн',status:'Идэвхтэй',price:185785000,area:19.55,rooms:'1',floor:'3',year:'2026',district:'Хан-Уул',khoroo:'11-р хороо',project:'sunny vista',title:'Sunny Vista талбай худалдана',image:'https://cdn.gryphtech.com/userimages/119/LargeWM/L_d588ce22-2067-44ef-ba48-bb24c4cd2430.jpg',link:'https://www.remax.mn/mn-mn/листингүүд/x/x/x/119009540-255',listingId:'119009540-255',ref:'21Y-0068'},
+  {no:'2',deal:'Худалдах',type:'Орон сууц',status:'Идэвхтэй',price:580440000,area:55.28,rooms:'1',floor:'10+',year:'2025',district:'Сүхбаатар',khoroo:'6-р хороо',project:'Gem castle',title:'Gem castle-д шинэ оффис худалдана',image:'https://cdn.gryphtech.com/userimages/119/LargeWM/L_dce54225-beeb-4b26-89bc-59257e6523eb.jpg',link:'https://www.remax.mn/mn-mn/листингүүд/x/x/x/119009540-254',listingId:'119009540-254',ref:''},
+  {no:'3',deal:'Худалдах',type:'Газар',status:'Идэвхтэй',price:15000000,area:500,rooms:'',floor:'',year:'2026',district:'Сонгинохайрхан',khoroo:'32-р хороо',project:'',title:'СХД 32р хороо 500м2 газар худалдана',image:'',link:'',listingId:'119009540-183',ref:'220p1033781'},
+  {no:'7',deal:'Худалдах',type:'Орон сууц',status:'Идэвхтэй',price:100000000,area:32.1,rooms:'1',floor:'6',year:'2026',district:'Баянзүрх',khoroo:'14-р хороо',project:'',title:'Эрчимт апартмент 32.1мкв 1 өрөө худалдана',image:'',link:'',listingId:'119009540-177',ref:''},
+  {no:'8',deal:'Худалдах',type:'Зогсоол',status:'Идэвхтэй',price:45000000,area:12.5,rooms:'',floor:'Basement',year:'2026',district:'Хан-Уул',khoroo:'23-р хороо',project:'',title:'Mandala Garden зогсоол зарна',image:'',link:'',listingId:'119009540-176',ref:'2206141610'},
+  {no:'9',deal:'Түрээслэх',type:'Үйлчилгээний талбай-жижиглэн',status:'Идэвхтэй',price:1350000,area:25,rooms:'',floor:'4',year:'2017',district:'Баянзүрх',khoroo:'7-р хороо',project:'',title:'Сансар КТМС 25м2 үйлчилгээний талбай түрээслүүлнэ',image:'',link:'',listingId:'119009540-173',ref:''},
+  {no:'11',deal:'Худалдах',type:'Орон сууц',status:'Идэвхтэй',price:190000000,area:46,rooms:'2',floor:'4',year:'2012',district:'Баянзүрх',khoroo:'16-р хороо',project:'Монгол хотхон',title:'Монгол хотхонд 49.81м2 2 өрөө худалдана',image:'',link:'',listingId:'119009540-170',ref:'2204048002'},
+  {no:'17',deal:'Худалдах',type:'Орон сууц',status:'Идэвхтэй',price:250520000,area:63.62,rooms:'3',floor:'3',year:'2027',district:'Баянзүрх',khoroo:'5-р хороо',project:'Urguu88',title:'Urguu88 3 өрөө худалдана',image:'',link:'',listingId:'119009540-155',ref:'Б-13'},
+  {no:'20',deal:'Худалдах',type:'Орон сууц',status:'Идэвхтэй',price:347215000,area:63.13,rooms:'2',floor:'5',year:'2026',district:'Хан-Уул',khoroo:'11-р хороо',project:'Singa town',title:'Singa Town 63.13м2 2 өрөө худалдана',image:'',link:'',listingId:'119009540-145',ref:''},
+  {no:'21',deal:'Худалдах',type:'Орон сууц',status:'Худалдах тохиролцоо хийгдсэн',price:210000000,area:44.22,rooms:'2',floor:'10+',year:'2019',district:'Хан-Уул',khoroo:'20-р хороо',project:'Zaisan apartment2',title:'Зайсан апартмент2 44.22м2 2 өрөө худалдана',image:'',link:'',listingId:'119009540-141',ref:'2206070442'},
+  {no:'22',deal:'Худалдах',type:'Үйлчилгээний талбай-жижиглэн',status:'Идэвхтэй',price:2145000000,area:330,rooms:'',floor:'3',year:'2025',district:'Сүхбаатар',khoroo:'11-р хороо',project:'Zuu residence',title:'ZUU residence үйлчилгээний талбай',image:'',link:'',listingId:'119009540-112',ref:'101/Ө-03'},
+  {no:'26',deal:'Худалдах',type:'Орон сууц',status:'Идэвхтэй',price:191268000,area:53.13,rooms:'2',floor:'1 - 20',year:'',district:'Хан-Уул',khoroo:'25-р хороо',project:'Нисэх лессо',title:'Нисэх лессо 2 өрөө орон сууц худалдана',image:'',link:'',listingId:'119009540-106',ref:''},
+  {no:'37',deal:'Худалдах',type:'Орон сууцны блок барилга',status:'Идэвхтэй',price:186656000,area:49.12,rooms:'2',floor:'10+',year:'',district:'Хан-Уул',khoroo:'25-р хороо',project:'Буянт өргөө',title:'Буянт өргөө 2 өрөө шинэ орон сууц худалдана',image:'',link:'',listingId:'119009540-95',ref:''}
+].map(x => ({ ...x, link: x.link || 'https://www.remax.mn/mn-mn/листингүүд/x/x/x/' + x.listingId }));
+const DEMO_INQ = [
+  { time: new Date().toISOString(), psid: '6612…', name: '', message: '2 өрөө байр Хан-Уул 200 сая хүртэл', matches: '26, 37' },
+  { time: new Date(Date.now() - 36e5).toISOString(), psid: '7781…', name: '', message: '119009540-255', matches: '1' },
+  { time: new Date(Date.now() - 864e5).toISOString(), psid: '5520…', name: '', message: 'Түрээсийн талбай Баянзүрх', matches: '9' }
+];
+
+/* auto-login */
+if (S.pin || !IS_GAS) doLogin(S.pin || 'demo').catch(() => { sessionStorage.removeItem('rea_pin'); $('#login').classList.remove('hidden'); $('#app').classList.add('hidden'); });
+</script>
+</body>
+</html>
