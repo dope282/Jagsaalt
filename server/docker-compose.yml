@@ -1,0 +1,36 @@
+# ASUSTOR NAS (~/jagsaalt) — дэлгэрэнгүй: DEPLOY_ASUSTOR.md
+#   Компьютер:  npm run pack:nas  → scp → NAS:  tar xzf jagsaalt-nas.tgz && docker compose up -d --build
+# Bridge сүлжээнээс интернэт рүү гарах боломжгүй тул host сүлжээ (апп Google/Facebook/Claude руу хандана).
+# Порт: .env дахь PORT=3200. LAN: http://<NAS-IP>:3200
+services:
+  app:
+    build:
+      context: .
+      # Компьютер дээр бэлдсэн node_modules — NAS дээр npm install хийхгүй
+      dockerfile: Dockerfile.prebuilt
+    image: jagsaalt-server:latest
+    container_name: jagsaalt
+    restart: unless-stopped
+    network_mode: host
+    env_file: .env
+    environment:
+      DATA_DIR: /data
+    volumes:
+      - ./data:/data          # users.json, зурагнууд, Google түлхүүр энд хадгалагдана
+
+  # ─── Cloudflare Tunnel (заавал биш) ─────────────────────────
+  # NAS дээр өөр tunnel аль хэдийн host горимд ажиллаж байгаа бол
+  # «<TUNNEL>» tunnel-д Public Hostname нэмээд  →  http://localhost:3200  гэж заахад хангалттай.
+  # Тусдаа tunnel хэрэгтэй бол .env-д CLOUDFLARE_TUNNEL_TOKEN тавиад:
+  #   docker compose --profile tunnel up -d
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    container_name: jagsaalt-tunnel
+    restart: unless-stopped
+    network_mode: host
+    command: tunnel --no-autoupdate --protocol http2 run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - app
+    profiles: ["tunnel"]

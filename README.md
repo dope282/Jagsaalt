@@ -1,4 +1,10 @@
-# Үл хөдлөхийн туслах — Google Sheet + Вэб + Messenger chatbot
+# Үл хөдлөхийн туслах
+
+> **Шинэ: NAS сервер хувилбар** → [server/README.md](server/README.md)
+> Нийтэд нээлттэй каталог, олон хэрэглэгчийн нэвтрэлт, зураг upload, Claude AI chatbot. Мөн л энэ Google Sheet-тэй ажиллана.
+> Доорх заавар нь хуучин **Apps Script** хувилбарынх (сервергүй ажиллуулах бол).
+
+## Apps Script хувилбар — Google Sheet + Вэб + Messenger chatbot
 
 Нэг Google Apps Script төсөл дотор бүгд ажиллана — сервер, хостинг шаардлагагүй, үнэгүй.
 

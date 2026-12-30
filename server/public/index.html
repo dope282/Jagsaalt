@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Үл хөдлөхийн зарууд</title>
+<meta name="description" content="Худалдах, түрээслэх орон сууц, газар, үйлчилгээний талбай — шинэчлэгдсэн зарууд.">
+<meta name="theme-color" content="#1d3fd1">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span id="siteTitle">Үл хөдлөхийн зарууд<small id="agentName"></small></span></a>
+  <a class="btn primary hidden" id="callBtn" href="#">📞</a>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <h1>Таны дараагийн гэр, оффис эндээс</h1>
+  <p id="heroSub">Худалдах, түрээслэх үл хөдлөхийн шинэчлэгдсэн зарууд</p>
+</div></section>
+
+<main class="wrap">
+  <div class="finder">
+    <input class="input q" id="q" type="search" placeholder="Хайх: хотхон, байршил, гарчиг…" aria-label="Хайх">
+    <select class="select" id="fType" aria-label="Төрөл"></select>
+    <select class="select" id="fDistrict" aria-label="Байршил"></select>
+    <select class="select" id="fRooms" aria-label="Өрөө"></select>
+    <select class="select" id="fPrice" aria-label="Үнэ">
+      <option value="">Бүх үнэ</option>
+      <option value="0-100">100 сая хүртэл</option>
+      <option value="100-200">100–200 сая</option>
+      <option value="200-400">200–400 сая</option>
+      <option value="400-800">400–800 сая</option>
+      <option value="800-">800 саяас дээш</option>
+    </select>
+    <button class="btn" id="reset" type="button">Цэвэрлэх</button>
+  </div>
+
+  <div class="bar">
+    <div class="seg" id="dealSeg">
+      <button data-v="" class="on">Бүгд</button>
+      <button data-v="Худалдах">Худалдах</button>
+      <button data-v="Түрээслэх">Түрээслэх</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <span class="muted" id="count"></span>
+      <select class="select" id="sort" style="width:auto" aria-label="Эрэмбэ">
+        <option value="new">Шинэ эхэндээ</option>
+        <option value="pa">Үнэ: бага → их</option>
+        <option value="pd">Үнэ: их → бага</option>
+        <option value="ad">Талбай: том → жижиг</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="results" class="grid"></div>
+</main>
+<footer class="site-foot"><div class="wrap" id="foot"></div></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function short(n) {
+  n = Number(n); if (!n) return '—';
+  if (n >= 1e9) return (Math.round(n / 1e7) / 100) + ' тэрбум₮';
+  if (n >= 1e6) return (Math.round(n / 1e5) / 10) + ' сая₮';
+  return n.toLocaleString('en-US') + '₮';
+}
+const S = { items: [], deal: '', sort: 'new' };
+
+// URL-ийн query-ээс шүүлтүүр сэргээх (хуваалцах боломжтой)
+const params = new URLSearchParams(location.search);
+
+async function init() {
+  const [cfg, items] = await Promise.all([
+    fetch('/api/public/config').then(r => r.json()),
+    fetch('/api/public/listings').then(r => r.json())
+  ]);
+  if (cfg.siteTitle) { $('#siteTitle').firstChild.textContent = cfg.siteTitle; document.title = cfg.siteTitle; }
+  if (cfg.agentName) $('#agentName').textContent = cfg.agentName;
+  if (cfg.agentPhone) { const b = $('#callBtn'); b.href = 'tel:' + cfg.agentPhone.replace(/\s/g, ''); b.textContent = '📞 ' + cfg.agentPhone; b.classList.remove('hidden'); }
+  $('#foot').textContent = '© ' + new Date().getFullYear() + ' ' + (cfg.agentName || cfg.siteTitle || '');
+  S.items = items;
+  $('#heroSub').textContent = `${items.length} идэвхтэй зар · ${new Set(items.map(x => x.district).filter(Boolean)).size} байршилд`;
+  fill('#fType', 'type', 'Бүх төрөл');
+  fill('#fDistrict', 'district', 'Бүх байршил');
+  fill('#fRooms', 'rooms', 'Өрөө', (a, b) => a[0] - b[0], v => v + ' өрөө');
+  for (const [id, k] of [['#q', 'q'], ['#fType', 'type'], ['#fDistrict', 'district'], ['#fRooms', 'rooms'], ['#fPrice', 'price'], ['#sort', 'sort']]) if (params.get(k)) $(id).value = params.get(k);
+  S.deal = params.get('deal') || ''; S.sort = $('#sort').value;
+  render();
+}
+
+function fill(sel, key, all, sorter, label = v => v) {
+  const m = new Map();
+  S.items.forEach(x => x[key] && m.set(x[key], (m.get(x[key]) || 0) + 1));
+  const entries = [...m.entries()].sort(sorter || ((a, b) => b[1] - a[1]));
+  $(sel).innerHTML = `<option value="">${all}</option>` + entries.map(([v, c]) => `<option value="${esc(v)}">${esc(label(v))} (${c})</option>`).join('');
+}
+
+function render() {
+  document.querySelectorAll('#dealSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === S.deal));
+  const q = $('#q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const type = $('#fType').value, district = $('#fDistrict').value, rooms = $('#fRooms').value;
+  const [pmin, pmax] = ($('#fPrice').value || '-').split('-').map(v => v === '' ? NaN : Number(v) * 1e6);
+  let list = S.items.filter(x => {
+    const hay = [x.title, x.project, x.district, x.khoroo, x.type, x.listingId].join(' ').toLowerCase();
+    return (!q.length || q.every(w => hay.includes(w))) && (!S.deal || x.deal === S.deal) &&
+      (!type || x.type === type) && (!district || x.district === district) && (!rooms || String(x.rooms) === rooms) &&
+      (isNaN(pmin) || x.price >= pmin) && (isNaN(pmax) || x.price <= pmax);
+  });
+  const s = S.sort;
+  list.sort((a, b) => s === 'pa' ? (a.price || 0) - (b.price || 0) : s === 'pd' ? (b.price || 0) - (a.price || 0) : s === 'ad' ? (b.area || 0) - (a.area || 0) : Number(b.no) - Number(a.no));
+  $('#count').textContent = `${list.length} зар`;
+  $('#results').innerHTML = list.length ? list.map(card).join('') :
+    `<div class="empty" style="grid-column:1/-1"><p>Тохирох зар олдсонгүй.</p><button class="btn" onclick="document.getElementById('reset').click()">Шүүлтүүр цэвэрлэх</button></div>`;
+  // URL-д хадгална
+  const p = new URLSearchParams();
+  if ($('#q').value) p.set('q', $('#q').value);
+  if (S.deal) p.set('deal', S.deal);
+  if (type) p.set('type', type); if (district) p.set('district', district); if (rooms) p.set('rooms', rooms);
+  if ($('#fPrice').value) p.set('price', $('#fPrice').value); if (s !== 'new') p.set('sort', s);
+  history.replaceState(null, '', p.toString() ? '?' + p : location.pathname);
+}
+
+function card(x) {
+  const rent = x.deal === 'Түрээслэх';
+  return `<a class="card" href="/l/${encodeURIComponent(x.no)}">
+    <div class="thumb">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<div class="noimg" ${x.image ? 'style="z-index:-1"' : ''}>🏠</div>
+      <span class="badge ${rent ? 'rent' : ''}">${esc(x.deal)}</span></div>
+    <div class="card-body">
+      <div class="price">${short(x.price)}${rent ? ' <small>/сар</small>' : ''}${x.ppm && !rent ? ` <small>· ${short(x.ppm)}/м²</small>` : ''}</div>
+      <div class="ctitle">${esc(x.title)}</div>
+      <div class="meta">${x.type ? `<span>${esc(x.type)}</span>` : ''}${x.area ? `<span>📐 ${x.area} м²</span>` : ''}${x.rooms ? `<span>🚪 ${esc(x.rooms)} өрөө</span>` : ''}${x.floor ? `<span>🏢 ${esc(x.floor)}</span>` : ''}</div>
+      <div class="loc">📍 ${esc([x.district, x.khoroo, x.project].filter(Boolean).join(' · ') || '—')}</div>
+    </div>
+  </a>`;
+}
+
+let t;
+$('#q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(render, 150); });
+['#fType', '#fDistrict', '#fRooms', '#fPrice'].forEach(id => $(id).addEventListener('change', render));
+$('#sort').addEventListener('change', e => { S.sort = e.target.value; render(); });
+$('#dealSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { S.deal = b.dataset.v; render(); } });
+$('#reset').onclick = () => { ['#q', '#fType', '#fDistrict', '#fRooms', '#fPrice'].forEach(id => $(id).value = ''); S.deal = ''; render(); };
+
+init().catch(e => { $('#results').innerHTML = `<div class="empty" style="grid-column:1/-1">Ачаалж чадсангүй: ${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
